@@ -25,19 +25,21 @@ jobs:
       - name: Unzip and Build Web
         run: |
           ls -la
-          ZIP=$(ls *.zip | head -n 1)
-          echo "Found ZIP: $ZIP"
+          ZIP="Capacitor-Static-Source.zip"
+          echo "Using ZIP: $ZIP"
+          rm -rf unzipped
           mkdir -p unzipped
           unzip -o "$ZIP" -d unzipped
-          PROJECT=$(find unzipped -maxdepth 2 -name "package.json" | head -n 1 | xargs dirname)
+          PROJECT=$(find unzipped -maxdepth 3 -name "package.json" | head -n 1 | xargs dirname)
           echo "PROJECT=$PROJECT"
           echo "PROJECT=$PROJECT" >> $GITHUB_ENV
           cd "$PROJECT"
+          cat capacitor.config.json || true
           npm install
           npm install @capacitor/core @capacitor/cli @capacitor/android
           npm run build
-          if [ ! -f capacitor.config.ts ] && [ ! -f capacitor.config.js ]; then
-            npx cap init "YuGiOhMobile" "com.yugioh.mobile" --web-dir=dist
+          if [ ! -f capacitor.config.ts ] && [ ! -f capacitor.config.js ] && [ ! -f capacitor.config.json ]; then
+            npx cap init "Yu-Gi-Oh Duel Master Offline" "com.yugioh.duelmaster.offline" --web-dir=dist
           fi
           npx cap add android || true
           npx cap sync android
