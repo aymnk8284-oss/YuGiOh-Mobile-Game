@@ -1,0 +1,17 @@
+{
+  "items": [
+    {
+      "cardId": 46986414,
+      "cardName": "Dark Magician",
+      "fullFile": "licensed-batch/dark-magician-full.jpg",
+      "thumbnailFile": "licensed-batch/dark-magician-thumb.jpg",
+      "sourceName": "Name of rights holder or authorized source",
+      "sourceUrl": "https://example.invalid/source-record",
+      "licenseStatus": "permission-granted",
+      "licenseEvidence": "Describe the license/permission and point to its written evidence",
+      "visuallyReviewed": true,
+      "reviewedBy": "Reviewer name",
+      "reviewedAt": "2026-12-05"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "generatedAt": "2026-12-05T07:52:45.407Z",
+  "totalUniqueCardIds": 14709,
+  "legacy": {
+    "directory": "/mnt/data/yugioh_images_work/public/cards",
+    "files": 992,
+    "valid": 991,
+    "missing": 13718,
+    "corrupt": [],
+    "extras": [
+      "card-back.jpg"
+    ],
+    "dimensions": {
+      "190x190": 177,
+      "170x170": 814
+    },
+    "bytes": 12620114,
+    "duplicates": [],
+    "cardBackSupportFiles": 1
+  },
+  "verifiedSourceMapped": {
+    "directory": "/mnt/data/yugioh_images_work/public/cards_verified",
+    "files": 0,
+    "valid": 0,
+    "corrupt": [],
+    "extras": [],
+    "dimensions": {},
+    "bytes": 0,
+    "duplicates": []
+  },
+  "visuallyReviewedCardImages": 0,
+  "visualReviewStatus": "NOT PERFORMED",
+  "visualReviewReason": "No online reference images could be retrieved in this run; filename/ID and JPEG integrity are not proof of visual identity.",
+  "sourceProvenance": "Legacy public/cards files have no per-file source manifest. Do not label them Konami-official. New cards_verified files, if present, must be sourced and mapped through YGOPRODeck API v7.",
+  "runtimeExternalImageUrls": 0,
+  "apkBuilt": false,
+  "offlineInstalledTest": false
+}

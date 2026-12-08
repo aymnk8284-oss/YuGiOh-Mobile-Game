@@ -1,0 +1,31 @@
+{
+  "version": "2025-01 snapshot",
+  "updated": "2025-01",
+  "note": "Representative OCG banlist snapshot. Card names are matched case-insensitively by English name. This is a starting snapshot for reference and MUST be refreshed from the official OCG/TCG banlist announcements before competitive use — it is a snapshot, not a guarantee of the current competitive list.",
+  "statuses": ["Banned", "Limited", "Semi-Limited"],
+  "list": [
+    { "name": "Solemn Judgment", "status": "Banned" },
+    { "name": "Mirror Force", "status": "Banned" },
+    { "name": "Solemn Strike", "status": "Banned" },
+    { "name": "Pot of Duality", "status": "Banned" },
+    { "name": "Furze", "status": "Banned" },
+    { "name": "Droll and Kettle Lock", "status": "Banned" },
+    { "name": "Ash Blossom and Joyous Bonfire", "status": "Limited" },
+    { "name": "Pot of Greed", "status": "Limited" },
+    { "name": "Pot of Avarice", "status": "Limited" },
+    { "name": "Pot of Extravagance", "status": "Limited" },
+    { "name": "Pot of Prosperity", "status": "Limited" },
+    { "name": "Dark Hole", "status": "Limited" },
+    { "name": "Graceful Charity", "status": "Limited" },
+    { "name": "Monster Reborn", "status": "Banned" },
+    { "name": "Mystical Space Typhoon", "status": "Limited" },
+    { "name": "Infinite Impermanence", "status": "Semi-Limited" },
+    { "name": "Skill Drain", "status": "Semi-Limited" },
+    { "name": "Raigeki", "status": "Banned" },
+    { "name": "Heavy Storm", "status": "Semi-Limited" },
+    { "name": "Swords of Revealing Light", "status": "Semi-Limited" },
+    { "name": "Reinforcement of the Army", "status": "Semi-Limited" },
+    { "name": "Nibiru, the Primal Being", "status": "Semi-Limited" },
+    { "name": "Twin Twisters", "status": "Semi-Limited" }
+  ]
+}
