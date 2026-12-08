@@ -1,0 +1,8 @@
+{
+  "appId": "com.yugioh.duelmaster.offline",
+  "appName": "Yu-Gi-Oh Duel Master Offline",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  }
+}
