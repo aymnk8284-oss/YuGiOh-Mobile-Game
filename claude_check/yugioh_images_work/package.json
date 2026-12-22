@@ -102,5 +102,9 @@
     "playwright": "^1.62.0",
     "prettier": "^3.4.0",
     "typescript-eslint": "^8.56.1"
+  },
+  "engines": {
+    "node": ">=22.6.0",
+    "npm": ">=10"
   }
 }

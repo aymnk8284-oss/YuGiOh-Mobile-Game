@@ -11,10 +11,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # Node 22 is required, not cosmetic: `npm test` uses
+      # `node --test 'glob/**/*.mjs'` (glob support landed in v21) and
+      # `node --experimental-strip-types` (added in v22.6). On v20 the Test
+      # step fails with "bad option", which is what happened on the v20 run.
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -31,6 +35,9 @@ jobs:
         run: |
           test -f claude_check/yugioh_images_work/package.json
           echo "dir=claude_check/yugioh_images_work" >> "$GITHUB_OUTPUT"
+
+      - name: Show toolchain
+        run: node -v && npm -v && java -version 2>&1 | head -1
 
       - name: Install dependencies
         working-directory: ${{ steps.project.outputs.dir }}
