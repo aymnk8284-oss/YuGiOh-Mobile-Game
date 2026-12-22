@@ -4,6 +4,9 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -82,3 +85,20 @@ jobs:
           name: YuGiOh-debug-apk
           path: ${{ env.PROJECT }}/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
+      - name: Publish APK to GitHub Release (on tag)
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          APK="${{ env.PROJECT }}/android/app/build/outputs/apk/debug/app-debug.apk"
+          NAME="YuGiOh-DuelMaster-${GITHUB_REF_NAME}-debug.apk"
+          cp "$APK" "$NAME"
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "$NAME" --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$GITHUB_REF_NAME" "$NAME" \
+              --title "Yu-Gi-Oh Duel Master Offline ${GITHUB_REF_NAME}" \
+              --notes "Offline duel game — debug APK for Android. Built from ${GITHUB_SHA}. Enable 'Install unknown apps' for your installer, then open the APK." \
+              --repo "$GITHUB_REPOSITORY"
+          fi
