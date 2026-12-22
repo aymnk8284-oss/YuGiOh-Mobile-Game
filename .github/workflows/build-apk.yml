@@ -7,6 +7,10 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # Without contents:write the tag build dies at the publish step with
+    # "Resource not accessible by integration" even though the APK built fine.
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
