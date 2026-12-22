@@ -1,1 +1,7 @@
 yugioh-source-*.zip
+# Drive-staged imports: contains signing keystore + large archives. Never commit.
+google_drive/
+.import/
+*.p12
+*.jks
+*.keystore

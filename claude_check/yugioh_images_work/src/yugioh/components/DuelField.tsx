@@ -4,6 +4,7 @@ import { CardView } from './CardView';
 import { CardDetailModal } from './CardDetailModal';
 import { MonsterSummonAnimation } from './MonsterSummonAnimation';
 import { StandingMonster, AttackFx } from './StandingMonster';
+import { ArenaBackdrop, type ArenaQuality } from './ArenaBackdrop';
 import { isBigMonster } from '../utils/bigMonster';
 import {
   summonMonster,
@@ -134,6 +135,34 @@ export const DuelField: React.FC<DuelFieldProps> = ({
 
   // Monster summon emergence animation
   const [summonAnimation, setSummonAnimation] = useState<Card | null>(null);
+
+  // Arena backdrop: default to the 1080p layers (≈650KB) because this is an
+  // offline Android app; the 4K layers are opt-in and remembered per device.
+  const [arenaQuality, setArenaQuality] = useState<ArenaQuality>(() => {
+    try {
+      const saved = localStorage.getItem('ygo-arena-quality');
+      if (saved === 'uhd' || saved === 'hd') return saved;
+    } catch {
+      /* storage unavailable (private mode) — fall through to default */
+    }
+    return 'hd';
+  });
+  const [arenaEnabled, setArenaEnabled] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('ygo-arena-off') !== '1';
+    } catch {
+      return true;
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('ygo-arena-quality', arenaQuality);
+      localStorage.setItem('ygo-arena-off', arenaEnabled ? '0' : '1');
+    } catch {
+      /* ignore quota / privacy-mode failures */
+    }
+  }, [arenaQuality, arenaEnabled]);
 
   // الوحوش القوية: قفزة الهجوم ورجوع الوحش إلى الكارت قبل أن يطير الكارت للمقبرة
   const attackBusyUntil = useRef(0);
@@ -822,8 +851,11 @@ export const DuelField: React.FC<DuelFieldProps> = ({
         isShaking ? 'animate-shake' : ''
       }`}
     >
-      {/* Field Background Pattern */}
-      <div className="pointer-events-none absolute inset-0 opacity-15 bg-[radial-gradient(#d97706_1px,transparent_1px)] [background-size:24px_24px]" />
+      {/* "The Verdant Sanctum" — real 3D parallax stone arena (was a flat dotted placeholder) */}
+      <ArenaBackdrop quality={arenaQuality} enabled={arenaEnabled} />
+
+      {/* Fallback texture, kept faint so the arena reads even before layers decode */}
+      <div className="pointer-events-none absolute inset-0 z-0 opacity-10 bg-[radial-gradient(#d97706_1px,transparent_1px)] [background-size:24px_24px]" />
 
       {/* Flying Destroyed Cards & Shatter Light Burst Overlay */}
       {flyingDestroyed.length > 0 && (
@@ -925,6 +957,28 @@ export const DuelField: React.FC<DuelFieldProps> = ({
             className="p-1.5 sm:p-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-amber-300 transition cursor-pointer"
           >
             {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+          </button>
+          <button
+            onClick={() => {
+              if (!arenaEnabled) {
+                setArenaEnabled(true);
+              } else {
+                setArenaQuality(q => (q === 'hd' ? 'uhd' : 'hd'));
+              }
+            }}
+            onContextMenu={e => {
+              e.preventDefault();
+              setArenaEnabled(v => !v);
+            }}
+            title={
+              arenaEnabled
+                ? `الحلبة ثلاثية الأبعاد مفعّلة — ${arenaQuality === 'hd' ? '1080p (موصى به)' : '4K (أثقل)'} — اضغط للتبديل`
+                : 'الحلبة مطفّية — اضغط للتشغيل'
+            }
+            className="p-1.5 sm:p-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-amber-300 transition cursor-pointer flex items-center gap-1"
+          >
+            <Layers className={`w-4 h-4 ${arenaEnabled ? '' : 'opacity-40'}`} />
+            <span className="text-[10px] hidden sm:inline">{arenaEnabled ? arenaQuality.toUpperCase() : 'حلبة'}</span>
           </button>
           <button
             onClick={() => setShowLogs(!showLogs)}
