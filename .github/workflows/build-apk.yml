@@ -111,3 +111,25 @@ jobs:
           name: YuGiOh-capacitor-www
           path: ${{ steps.project.outputs.dir }}/capacitor-www
           if-no-files-found: error
+
+      # Action artifacts expire after 90 days and need a signed-in GitHub account
+      # to fetch. A Release asset gives a stable, permission-free download URL,
+      # which is what a private distribution page needs. Only runs for tags, so
+      # ordinary pushes just produce artifacts.
+      - name: Publish release (tags only)
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            ${{ steps.project.outputs.dir }}/android/app/build/outputs/apk/debug/app-debug.apk
+            ${{ steps.project.outputs.dir }}/AVAILABLE-CARDS.csv
+            ${{ steps.project.outputs.dir }}/FIXES-AND-STATUS-AR.md
+          body: |
+            Offline Yu-Gi-Oh! TCG build — debug-signed APK.
+
+            * Catalogue: 14,709 official cards (data), 991 with bundled artwork
+            * Rules/effects coverage: see FIXES-AND-STATUS-AR.md (in Arabic)
+            * Debug-signed: install over any previous debug build; not Play-Store ready
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
