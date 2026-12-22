@@ -19,7 +19,7 @@ import {
   shareApkNatively,
   triggerDirectApkDownload,
 } from '../utils/apkDownloader';
-import { TOTAL_BUNDLED_ARTWORKS } from '../data/cardsDatabase';
+import { TOTAL_BUNDLED_ARTWORKS, TOTAL_OFFICIAL_CARDS } from '../data/cardsDatabase';
 import { BUILD_ID, BUILT_AT } from '../generated/buildInfo';
 import { sound } from '../utils/audio';
 
@@ -116,11 +116,11 @@ export const ApkDownloadModal: React.FC<ApkDownloadModalProps> = ({ onClose, aut
             <span className="text-stone-400">الحالة:</span>
             <span className="font-bold text-emerald-400 flex items-center gap-1">
               <CheckCircle className="w-3.5 h-3.5" />
-              {availability === null
-                ? 'جاري التحقق من الملف...'
-                : availability.available
-                ? `الملف موجود وجاهز (${sizeMB} MB)`
-                : 'الملف مرفق مع هذه النسخة — استخدم التنزيل المباشر'}
+            {availability === null
+              ? 'جاري التحقق من الملف...'
+              : availability.available
+              ? `الملف موجود وجاهز (${sizeMB} MB)`
+              : 'ملف APK غير متوفر في هذه النسخة بعد — سيُبنى ويُنشر عبر قناة التحديثات'}
             </span>
           </div>
           <div className="flex items-center justify-between gap-2">
@@ -136,7 +136,7 @@ export const ApkDownloadModal: React.FC<ApkDownloadModalProps> = ({ onClose, aut
           <div className="flex items-center justify-between gap-2">
             <span className="text-stone-400">المحتوى:</span>
             <span className="text-amber-200 font-bold">
-              1,000,000 ورقة + {TOTAL_BUNDLED_ARTWORKS.toLocaleString('en-US')} صورة أصلية
+              {TOTAL_OFFICIAL_CARDS.toLocaleString('en-US')} كارت رسمي + {TOTAL_BUNDLED_ARTWORKS.toLocaleString('en-US')} صورة رسم مدمجة
             </span>
           </div>
           <div className="flex items-center justify-between gap-2">
@@ -148,18 +148,29 @@ export const ApkDownloadModal: React.FC<ApkDownloadModalProps> = ({ onClose, aut
           </div>
         </div>
 
-        <a
-          href={directUrl}
-          download={APK_FILENAME}
-          onClick={() => {
-            sound.playCardPlace();
-            setStatusMsg('تم إرسال ملف APK للتنزيل. افتحه من الإشعارات أو تطبيق الملفات ثم اضغط تثبيت.');
-          }}
-          className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-500 hover:brightness-110 text-black font-black text-sm sm:text-base shadow-2xl shadow-emerald-500/40 flex items-center justify-center gap-2 cursor-pointer active:scale-95 transition-all mb-2.5 no-underline"
-        >
-          <Download className="w-5 h-5" />
-          <span>تنزيل ملف .APK الآن ({sizeMB} MB)</span>
-        </a>
+        {availability && !availability.available ? (
+          <button
+            type="button"
+            disabled
+            className="w-full py-3.5 px-4 rounded-xl bg-stone-700 text-stone-400 font-black text-sm sm:text-base flex items-center justify-center gap-2 cursor-not-allowed mb-2.5"
+          >
+            <Download className="w-5 h-5" />
+            <span>ملف APK غير جاهز للتنزيل بعد</span>
+          </button>
+        ) : (
+          <a
+            href={directUrl}
+            download={APK_FILENAME}
+            onClick={() => {
+              sound.playCardPlace();
+              setStatusMsg('تم إرسال ملف APK للتنزيل. افتحه من الإشعارات أو تطبيق الملفات ثم اضغط تثبيت.');
+            }}
+            className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-500 hover:brightness-110 text-black font-black text-sm sm:text-base shadow-2xl shadow-emerald-500/40 flex items-center justify-center gap-2 cursor-pointer active:scale-95 transition-all mb-2.5 no-underline"
+          >
+            <Download className="w-5 h-5" />
+            <span>تنزيل ملف .APK الآن ({sizeMB} MB)</span>
+          </a>
+        )}
 
         {statusMsg && (
           <div className="mb-2.5 rounded-xl border border-amber-400/40 bg-amber-950/50 px-3 py-2 text-[11px] font-bold text-amber-200 leading-relaxed">

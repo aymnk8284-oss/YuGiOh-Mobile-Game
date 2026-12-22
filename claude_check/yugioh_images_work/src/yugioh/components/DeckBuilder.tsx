@@ -66,7 +66,7 @@ export const DeckBuilder: React.FC<DeckBuilderProps> = ({ onBack, onSelectDeckFo
   // Inspected Card
   const [inspectCard, setInspectCard] = useState<Card | null>(null);
 
-  // Query Cards from 1,000,000 catalog (14,709 real original cards + collector editions)
+  // Query the full official card catalog (each real card listed exactly once)
   const searchResult = useMemo(() => {
     return searchCards({
       query: searchQuery,
@@ -171,7 +171,7 @@ export const DeckBuilder: React.FC<DeckBuilderProps> = ({ onBack, onSelectDeckFo
       id: `custom-${Date.now()}`,
       name: deckName,
       character: 'المبارز المخصص (أنت)',
-      characterTitle: 'مجموعة تم بناؤها خصيصاً من موسوعة المليون ورقة.',
+      characterTitle: 'مجموعة تم بناؤها خصيصاً من الموسوعة الرسمية.',
       avatar: './characters/yugi.jpg',
       bannerColor: 'from-amber-800 to-indigo-950',
       description: `مجموعة قوية تحتوي على ${currentDeckCards.length} بطاقة منتقاة بعناية.`,

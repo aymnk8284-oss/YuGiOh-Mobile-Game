@@ -26,7 +26,9 @@ const OFFICIAL_CARDS: RawTuple[] = officialJson.cards as RawTuple[];
 const BUNDLED_ART_SET = new Set<number>(officialJson.bundledArtIds);
 const VERIFIED_ART_SET = new Set<number>(((officialJson as typeof officialJson & { verifiedArtIds?: number[] }).verifiedArtIds) || []);
 
-export const TOTAL_CARDS_IN_GAME = 1000000; // 1,000,000 cards!
+// Real official card count. The catalog intentionally shows each official card
+// once — no fake "parallel editions" padding the number up to a million.
+export const TOTAL_CARDS_IN_GAME = OFFICIAL_CARDS.length;
 export const TOTAL_OFFICIAL_CARDS = OFFICIAL_CARDS.length; // 14,709 real official cards
 
 // Helper to determine tributes required
@@ -1929,18 +1931,15 @@ const EDITION_TAGS = [
 ];
 
 export function getCardByIndex(index: number): Card {
-  if (index < ICONIC_CARDS.length) {
-    return ICONIC_CARDS[index];
-  }
-  const offset = index - ICONIC_CARDS.length;
+  // 1:1 mapping onto the official catalog so every card is listed exactly once.
+  // ICONIC_CARDS are curated duplicates (anime showcase / Exodia) reachable via
+  // their own ids and getCardByOfficialId — they are NOT extra catalog entries.
+  const offset = index;
   if (offset < OFFICIAL_CARDS.length) {
     return convertOfficialTupleToCard(OFFICIAL_CARDS[offset], index);
   }
-  // Indices from 14,709+ up to 1,000,000 map deterministically across official cards as collector editions
-  const cycle = Math.floor(offset / OFFICIAL_CARDS.length);
-  const baseIdx = offset % OFFICIAL_CARDS.length;
-  const tag = `${EDITION_TAGS[cycle % EDITION_TAGS.length]} #${cycle}`;
-  return convertOfficialTupleToCard(OFFICIAL_CARDS[baseIdx], index, tag);
+  const safe = ((offset % OFFICIAL_CARDS.length) + OFFICIAL_CARDS.length) % OFFICIAL_CARDS.length;
+  return convertOfficialTupleToCard(OFFICIAL_CARDS[safe], index);
 }
 
 // O(1) index for instant lookups across the 14,709 official cards
@@ -1981,7 +1980,7 @@ export function getCardById(id: string): Card | null {
 }
 
 // ==========================================
-// ULTRA-FAST SEARCH ENGINE ACROSS 1,000,000 CARDS (< 10ms)
+// ULTRA-FAST SEARCH ENGINE ACROSS ALL OFFICIAL CARDS (< 10ms)
 // ==========================================
 export interface CardSearchFilters {
   query?: string;
@@ -2027,7 +2026,7 @@ export function searchCards(filters: CardSearchFilters = {}): CardSearchResult {
     minAtk !== undefined ||
     maxAtk !== undefined;
 
-  // Fast path: When browsing without active search filters, instantly compute exact slice across all 1,000,000 cards!
+    // Fast path: When browsing without active search filters, compute the exact slice across all official cards.
   if (!hasFilters) {
     const total = TOTAL_CARDS_IN_GAME;
     const totalPages = Math.ceil(total / pageSize);
@@ -2115,9 +2114,8 @@ export function searchCards(filters: CardSearchFilters = {}): CardSearchResult {
     }
   }
 
-  // Scale matches across the 1,000,000 extended editions mathematically if setId !== 'iconic'
-  // (Each official card repeats in parallel editions up to 1,000,000!)
-  const cyclesInMillion = Math.floor((TOTAL_CARDS_IN_GAME - ICONIC_CARDS.length) / OFFICIAL_CARDS.length);
+  // Each official card is shown once (no fake duplicated "editions").
+  const cyclesInMillion = 1;
   const totalEstimatedMatches =
     setId === 'iconic'
       ? matchedCards.length
@@ -2132,13 +2130,11 @@ export function searchCards(filters: CardSearchFilters = {}): CardSearchResult {
   for (let k = startIdx; k < Math.min(totalEstimatedMatches, startIdx + pageSize); k++) {
     if (k < matchedCards.length) {
       resultCards.push(matchedCards[k]);
-    } else if (officialMatchedIndices.length > 0) {
+    } else {
+      // Official matches only, each exactly once (no edition cycling).
       const rem = k - matchedCards.length;
-      const cycle = Math.floor(rem / officialMatchedIndices.length);
-      const matchPos = rem % officialMatchedIndices.length;
-      const officialIdx = officialMatchedIndices[matchPos];
-      const globalIdx = ICONIC_CARDS.length + cycle * OFFICIAL_CARDS.length + officialIdx;
-      resultCards.push(getCardByIndex(globalIdx));
+      const officialIdx = officialMatchedIndices[rem];
+      if (officialIdx !== undefined) resultCards.push(getCardByIndex(officialIdx));
     }
   }
 

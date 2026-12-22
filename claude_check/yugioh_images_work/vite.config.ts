@@ -150,6 +150,9 @@ export default defineConfig(({ command, isPreview }) => ({
     host: "0.0.0.0",
     port: 8080,
     strictPort: true,
+    // Accept the live-preview proxy host (and any other) so the app renders
+    // behind the Arena/e2b preview instead of returning HTTP 403.
+    allowedHosts: true,
   },
   preview: {
     host: "127.0.0.1",

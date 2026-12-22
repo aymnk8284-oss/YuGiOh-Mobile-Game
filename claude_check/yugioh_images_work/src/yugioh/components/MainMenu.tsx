@@ -149,7 +149,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
         color: 'text-emerald-300',
         edge: 'border-emerald-400/60',
         glow: 'hover:shadow-emerald-500/20',
-        title: 'موسوعة المليون ورقة + بناء المجموعات',
+        title: `موسوعة ${TOTAL_OFFICIAL_CARDS.toLocaleString('en-US')} كارت + بناء المجموعات`,
         desc: 'ابحث وفلتر بالاسم والمجموعة والنوع والمستوى والهجوم، وركّب مجموعتك الخاصة للمبارزة.',
         action: 'فتح الموسوعة',
         onClick: onOpenDeckBuilder,
@@ -257,7 +257,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
             <div className="inline-flex items-center gap-2 chamfer-pill bg-amber-400/10 border border-amber-400/40 px-4 py-1.5 mb-5">
               <Flame className="w-3.5 h-3.5 text-amber-300" />
               <span className="text-[11px] sm:text-xs font-black text-amber-200 tracking-wide">
-                1,000,000 ورقة · 525 مجموعة · {TOTAL_OFFICIAL_CARDS.toLocaleString('en-US')} بطاقة أصلية · {TOTAL_BUNDLED_ARTWORKS.toLocaleString('en-US')} صورة مدمجة
+                {TOTAL_OFFICIAL_CARDS.toLocaleString('en-US')} كارت رسمي · 525 مجموعة · {TOTAL_BUNDLED_ARTWORKS.toLocaleString('en-US')} صورة مدمجة
               </span>
             </div>
 
