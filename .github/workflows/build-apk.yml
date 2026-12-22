@@ -22,22 +22,30 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Unzip and Build Web
+      - name: Build Web Assets
         run: |
           ls -la
-          ZIP="Capacitor-Static-Source.zip"
-          echo "Using ZIP: $ZIP"
-          rm -rf unzipped
-          mkdir -p unzipped
-          unzip -o "$ZIP" -d unzipped
-          PROJECT=$(find unzipped -maxdepth 3 -name "package.json" | head -n 1 | xargs dirname)
-          echo "PROJECT=$PROJECT"
+          # The project lives at the repository root. Fall back to the
+          # legacy zip if package.json is not present at the root.
+          if [ -f package.json ]; then
+            PROJECT="."
+          else
+            ZIP="Capacitor-Static-Source.zip"
+            echo "Using ZIP: $ZIP"
+            rm -rf unzipped
+            mkdir -p unzipped
+            unzip -o "$ZIP" -d unzipped
+            PROJECT=$(find unzipped -maxdepth 3 -name "package.json" | head -n 1 | xargs dirname)
+          fi
           echo "PROJECT=$PROJECT" >> $GITHUB_ENV
           cd "$PROJECT"
           cat capacitor.config.json || true
           npm install --legacy-peer-deps
-          npm install --legacy-peer-deps @capacitor/core@^6.1.2 @capacitor/cli@^6.1.2 @capacitor/android@^6.1.2
           npm run build
+
+      - name: Add Android Platform
+        run: |
+          cd "${{ env.PROJECT }}"
           if [ ! -f capacitor.config.ts ] && [ ! -f capacitor.config.js ] && [ ! -f capacitor.config.json ]; then
             npx cap init "Yu-Gi-Oh Duel Master Offline" "com.yugioh.duelmaster.offline" --web-dir=dist
           fi
@@ -50,13 +58,16 @@ jobs:
           python3 << 'PY'
           import pathlib
           p = pathlib.Path("android/app/build.gradle")
-          text = p.read_text()
-          if "kotlin-stdlib-jdk8" not in text:
-              text = text.replace("android {", "configurations.all {\n    exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk8'\n    exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk7'\n}\n\nandroid {", 1)
-              p.write_text(text)
-              print("patched app/build.gradle")
+          if not p.exists():
+              print("no android/app/build.gradle — skipping patch")
           else:
-              print("already patched")
+              text = p.read_text()
+              if "kotlin-stdlib-jdk8" not in text:
+                  text = text.replace("android {", "configurations.all {\n    exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk8'\n    exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk7'\n}\n\nandroid {", 1)
+                  p.write_text(text)
+                  print("patched app/build.gradle")
+              else:
+                  print("already patched")
           PY
 
       - name: Build Debug APK
@@ -70,3 +81,4 @@ jobs:
         with:
           name: YuGiOh-debug-apk
           path: ${{ env.PROJECT }}/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
