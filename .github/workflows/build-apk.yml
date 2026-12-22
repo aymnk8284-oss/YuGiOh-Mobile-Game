@@ -22,31 +22,46 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Unzip and Build Web
+      # The real project lives here. It used to unzip Capacitor-Static-Source.zip,
+      # a 384KB stale shell that predated boardModel/advancedSummonValidation/
+      # tcgCoreRules — so every "successful" run published a 3.6MB APK containing
+      # almost none of the game. Building from source is the whole point of this file.
+      - name: Locate project
+        id: project
         run: |
-          ls -la
-          ZIP="Capacitor-Static-Source.zip"
-          echo "Using ZIP: $ZIP"
-          rm -rf unzipped
-          mkdir -p unzipped
-          unzip -o "$ZIP" -d unzipped
-          PROJECT=$(find unzipped -maxdepth 3 -name "package.json" | head -n 1 | xargs dirname)
-          echo "PROJECT=$PROJECT"
-          echo "PROJECT=$PROJECT" >> $GITHUB_ENV
-          cd "$PROJECT"
-          cat capacitor.config.json || true
-          npm install --legacy-peer-deps
-          npm install --legacy-peer-deps @capacitor/core@^6.1.2 @capacitor/cli@^6.1.2 @capacitor/android@^6.1.2
-          npm run build
-          if [ ! -f capacitor.config.ts ] && [ ! -f capacitor.config.js ] && [ ! -f capacitor.config.json ]; then
-            npx cap init "Yu-Gi-Oh Duel Master Offline" "com.yugioh.duelmaster.offline" --web-dir=dist
-          fi
+          test -f claude_check/yugioh_images_work/package.json
+          echo "dir=claude_check/yugioh_images_work" >> "$GITHUB_OUTPUT"
+
+      - name: Install dependencies
+        working-directory: ${{ steps.project.outputs.dir }}
+        run: npm install --legacy-peer-deps --no-audit --no-fund
+
+      - name: Typecheck
+        working-directory: ${{ steps.project.outputs.dir }}
+        run: npm run typecheck
+
+      - name: Test
+        working-directory: ${{ steps.project.outputs.dir }}
+        run: npm test
+
+      # Emits capacitor-www/ and runs scripts/check-offline-bundle.mjs, which
+      # fails the build if the bundle references any remote origin or
+      # server-absolute path (i.e. it cannot run with no INTERNET permission).
+      - name: Build offline web bundle
+        working-directory: ${{ steps.project.outputs.dir }}
+        run: npm run build:apk
+
+      - name: Add Capacitor
+        working-directory: ${{ steps.project.outputs.dir }}
+        run: |
+          npm install --legacy-peer-deps --no-audit --no-fund \
+            @capacitor/core@^6.1.2 @capacitor/cli@^6.1.2 @capacitor/android@^6.1.2
           npx cap add android || true
           npx cap sync android
 
       - name: Fix Kotlin Duplicate Class
+        working-directory: ${{ steps.project.outputs.dir }}
         run: |
-          cd "${{ env.PROJECT }}"
           python3 << 'PY'
           import pathlib
           p = pathlib.Path("android/app/build.gradle")
@@ -60,13 +75,32 @@ jobs:
           PY
 
       - name: Build Debug APK
+        working-directory: ${{ steps.project.outputs.dir }}/android
         run: |
-          cd "${{ env.PROJECT }}/android"
           chmod +x gradlew
           ./gradlew assembleDebug
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          ls -lh "$APK"
+          echo "APK_BYTES=$(stat -c%s "$APK")" >> "$GITHUB_ENV"
+
+      - name: Report APK size
+        run: |
+          echo "### Debug APK: ${{ env.APK_BYTES }} bytes ($(( ${{ env.APK_BYTES }} / 1024 / 1024 )) MB)" >> "$GITHUB_STEP_SUMMARY"
+          if [ "${APK_BYTES:-0}" -lt 20000000 ]; then
+            echo "::warning::APK is under 20MB - the bundled card art is probably missing from webDir"
+          fi
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: YuGiOh-debug-apk
-          path: ${{ env.PROJECT }}/android/app/build/outputs/apk/debug/app-debug.apk
+          path: ${{ steps.project.outputs.dir }}/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+      # Lets a maintainer repackage the APK locally without rebuilding the web app.
+      - name: Upload offline web bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: YuGiOh-capacitor-www
+          path: ${{ steps.project.outputs.dir }}/capacitor-www
+          if-no-files-found: error

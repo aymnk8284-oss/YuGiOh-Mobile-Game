@@ -13,3 +13,6 @@ build/
 .DS_Store
 coverage/
 .cache/
+capacitor-www/
+android/
+ios/

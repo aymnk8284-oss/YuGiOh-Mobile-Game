@@ -104,6 +104,68 @@ const sections: RuleSection[] = [
   },
 ];
 
+const OFFICIAL_REFS: { label: string; url: string }[] = [
+  { label: 'كتاب القواعد الرسمي', url: 'https://www.yugioh-card.com/en/rulebook/' },
+  { label: 'Fast Effect Timing', url: 'https://www.yugioh-card.com/eu/play/fast-effect-timing/' },
+  { label: 'Damage Step', url: 'https://www.yugioh-card.com/eu/play/damage-step-rules/' },
+  { label: 'Forbidden & Limited List', url: 'https://www.yugioh-card.com/eu/play/forbidden-and-limited-list/' },
+];
+
+/**
+ * This app is designed to run with NO internet permission (offline Android APK),
+ * so a plain <a target="_blank"> to a remote site is a dead control there.
+ * We show the real URL as selectable text and only make it clickable when the
+ * document actually has network access.
+ */
+const OfficialReferences: React.FC = () => {
+  const [online, setOnline] = useState<boolean>(
+    typeof navigator === 'undefined' ? false : navigator.onLine !== false,
+  );
+
+  React.useEffect(() => {
+    const on = () => setOnline(true);
+    const off = () => setOnline(false);
+    window.addEventListener('online', on);
+    window.addEventListener('offline', off);
+    return () => {
+      window.removeEventListener('online', on);
+      window.removeEventListener('offline', off);
+    };
+  }, []);
+
+  return (
+    <div className="flex flex-wrap gap-x-4 gap-y-1">
+      {OFFICIAL_REFS.map(ref =>
+        online ? (
+          <a
+            key={ref.url}
+            className="inline-flex items-center gap-1 text-cyan-300 underline"
+            href={ref.url}
+            target="_blank"
+            rel="noreferrer"
+          >
+            {ref.label} <ExternalLink className="h-3 w-3" />
+          </a>
+        ) : (
+          <span
+            key={ref.url}
+            title="التطبيق يعمل بدون إنترنت — افتح الرابط يدويًا من جهاز متصل"
+            className="inline-flex items-center gap-1 text-stone-500"
+          >
+            {ref.label}
+            <span className="rounded bg-stone-800 px-1 py-0.5 text-[9px] font-bold text-stone-400">
+              يحتاج اتصال
+            </span>
+            <code className="select-all text-[9px] text-stone-600" dir="ltr">
+              {ref.url.replace('https://', '')}
+            </code>
+          </span>
+        ),
+      )}
+    </div>
+  );
+};
+
 export const RulebookModal: React.FC<RulebookModalProps> = ({ onClose }) => {
   const [query, setQuery] = useState('');
   const [expanded, setExpanded] = useState<string>('start');
@@ -132,7 +194,7 @@ export const RulebookModal: React.FC<RulebookModalProps> = ({ onClose }) => {
         </main>
         <footer className="shrink-0 border-t border-white/10 p-3 text-[10px] leading-5 text-stone-400">
           <p className="mb-1 font-bold text-amber-300">مراجع رسمية للرجوع إليها:</p>
-          <div className="flex flex-wrap gap-x-4 gap-y-1"><a className="inline-flex items-center gap-1 text-cyan-300 underline" href="https://www.yugioh-card.com/en/rulebook/" target="_blank" rel="noreferrer">كتاب القواعد الرسمي <ExternalLink className="h-3 w-3"/></a><a className="inline-flex items-center gap-1 text-cyan-300 underline" href="https://www.yugioh-card.com/eu/play/fast-effect-timing/" target="_blank" rel="noreferrer">Fast Effect Timing <ExternalLink className="h-3 w-3"/></a><a className="inline-flex items-center gap-1 text-cyan-300 underline" href="https://www.yugioh-card.com/eu/play/damage-step-rules/" target="_blank" rel="noreferrer">Damage Step <ExternalLink className="h-3 w-3"/></a><a className="inline-flex items-center gap-1 text-cyan-300 underline" href="https://www.yugioh-card.com/eu/play/forbidden-and-limited-list/" target="_blank" rel="noreferrer">Forbidden & Limited List <ExternalLink className="h-3 w-3"/></a></div>
+          <OfficialReferences />
           <p className="mt-1">هذه موسوعة تعليمية داخل اللعبة. نص البطاقة والقواعد الرسمية الخاصة بها قد يضيفان استثناءات لا يمكن تلخيصها في دليل عام.</p>
         </footer>
       </div>

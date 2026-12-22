@@ -23,7 +23,9 @@
     "cards:audit": "node scripts/audit-card-images.mjs",
     "cards:import-licensed": "node scripts/import-licensed-card-images.mjs",
     "cards:needs": "node scripts/report-card-image-needs.mjs",
-    "cards:test-manifest": "node scripts/test-card-image-manifest.mjs"
+    "cards:test-manifest": "node scripts/test-card-image-manifest.mjs",
+    "build:apk": "vite build --config vite.config.standalone.ts && node scripts/finalize-apk-www.mjs && node scripts/check-offline-bundle.mjs",
+    "build:apk:check": "node scripts/check-offline-bundle.mjs"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.5.4",
